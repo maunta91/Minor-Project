@@ -1,0 +1,28 @@
+const int LED_PIN = 13;
+const int ROOM_ID = 12;
+const int GAP_MS = 4000;
+void setup () {
+pinMode(LED_PIN , OUTPUT);
+Serial.begin (9600);
+}
+void loop () {
+// Send bits with slightly varied timing to avoid
+camera sync issues
+int delays [] = {550 , 650, 600, 700, 500, 650, 550};
+// Send PREAMBLE (7 bits: 1010101)
+for (int i = 6; i >= 0; i--) {
+int bit = (0 b1010101 >> i) & 1;
+digitalWrite (LED_PIN , bit ? HIGH : LOW);
+delay(delays[i]);
+}
+// Send ROOM ID (8 bits) - twice
+for (int repeat = 0; repeat < 2; repeat ++) {
+for (int i = 7; i >= 0; i--) {
+int bit = (ROOM_ID >> i) & 1;
+digitalWrite (LED_PIN , bit ? HIGH : LOW);
+delay (600);
+}
+}
+digitalWrite (LED_PIN , LOW);
+delay(GAP_MS);
+}
